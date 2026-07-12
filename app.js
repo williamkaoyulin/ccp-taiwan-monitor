@@ -7,6 +7,29 @@ const DEFAULT_TOPICS = [
   { name: '經貿與制裁', query: '台灣 經貿 制裁' },
 ];
 
+const DEFAULT_WEIBO_SOURCES = [
+  {
+    name: '東部戰區微博',
+    category: '官方社群',
+    status: 'manual',
+    count: 0,
+    provider: '微博官方帳號',
+    officialUrl: 'https://weibo.com/u/7483054836',
+    verifiedIdentity: '中國人民解放軍東部戰區官方微博',
+    message: '官方帳號已納入；免費版提供原站直達，自動匯入需微博官方 API 的非本人資料權限',
+  },
+  {
+    name: '中國軍號微博',
+    category: '官方社群',
+    status: 'manual',
+    count: 0,
+    provider: '微博官方帳號',
+    officialUrl: 'https://weibo.com/u/7739029497',
+    verifiedIdentity: '中國人民解放軍新聞傳播中心官方微博',
+    message: '官方帳號已納入；免費版提供原站直達，自動匯入需微博官方 API 的非本人資料權限',
+  },
+];
+
 const STORAGE = {
   settings: 'straitRadarSettingsV1',
   topics: 'straitRadarTopicsV1',
@@ -34,7 +57,7 @@ const parseStored = (key, fallback) => {
 const settings = parseStored(STORAGE.settings, {});
 let pageSize = [5, 10, 20].includes(Number(settings.pageSize)) ? Number(settings.pageSize) : 10;
 let articles = [];
-let coverage = [];
+let coverage = DEFAULT_WEIBO_SOURCES.map(source => ({ ...source }));
 let visible = pageSize;
 let sourceFilter = '';
 let typeFilter = '';
@@ -57,7 +80,9 @@ const ymd = value => {
 };
 const safeUrl = value => {
   try {
-    const url = new URL(String(value || ''), location.origin);
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    const url = new URL(raw, location.origin);
     return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
   } catch {
     return '';
@@ -102,7 +127,7 @@ function renderVolume(data) {
   }
   const counts = Object.fromEntries(days.map(day => [day, 0]));
   data.forEach(article => {
-    const day = ymd(article.seen);
+    const day = article.publicationDay || ymd(article.seen);
     if (day in counts) counts[day] += 1;
   });
   const values = days.map(day => counts[day]);
@@ -146,9 +171,9 @@ function renderTopicInsights(data) {
   $$('[data-topic-index]').forEach(button => button.addEventListener('click', () => openTopicArticles(Number(button.dataset.topicIndex))));
 }
 
-function sourceCounts() {
+function sourceCounts(data = filteredArticles()) {
   const counts = {};
-  articles.forEach(article => {
+  data.forEach(article => {
     counts[article.domain] = (counts[article.domain] || 0) + 1;
   });
   return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant'));
@@ -164,22 +189,43 @@ function renderCoverage() {
 }
 
 function renderCoverageStatus() {
-  const unavailable = coverage.filter(row => row.status !== 'ok').length;
-  $('#healthBadge').textContent = coverage.length ? (unavailable ? `${unavailable} 項受限` : '全部正常') : '無狀態';
-  $('#healthBadge').className = unavailable ? 'health-warn' : 'health-ok';
+  const unavailable = coverage.filter(row => row.status === 'unavailable').length;
+  const stale = coverage.filter(row => row.status === 'stale').length;
+  const manual = coverage.filter(row => row.status === 'manual').length;
+  const attention = unavailable + stale;
+  $('#healthBadge').textContent = coverage.length
+    ? (attention ? `${attention} 項需注意` : (manual ? `${manual} 個微博直達` : '全部正常'))
+    : '無狀態';
+  $('#healthBadge').className = attention ? 'health-warn' : (manual ? 'health-info' : 'health-ok');
   $('#coverageStatus').innerHTML = coverage.length
     ? coverage.map(row => {
         const url = safeUrl(row.officialUrl);
-        const statusText = row.status === 'ok' ? `已索引 ${Number(row.count) || 0} 筆` : '自動索引受限';
-        return `<div class="health-row"><span class="health-dot ${row.status === 'ok' ? 'ok' : 'warn'}"></span><div><strong>${esc(row.name)}</strong><small>${esc(statusText)}</small></div>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="開啟${esc(row.name)}官方入口">↗</a>` : ''}</div>`;
+        const statusText = coverageStatusText(row);
+        const dot = row.status === 'ok' ? 'ok' : (row.status === 'manual' ? 'manual' : 'warn');
+        return `<div class="health-row"><span class="health-dot ${dot}"></span><div><strong>${esc(row.name)}</strong><small>${esc(statusText)}</small></div>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="開啟${esc(row.name)}官方入口">↗</a>` : ''}</div>`;
       }).join('')
     : '<p class="modal-note">本次沒有資料源狀態。</p>';
+}
+
+function coverageStatusText(row) {
+  if (row.status === 'ok') return `索引正常，本次 ${Number(row.count) || 0} 筆`;
+  if (row.status === 'manual') return '已納入來源 · 官方帳號直達';
+  if (row.status === 'stale') return `使用最近快取，本次 ${Number(row.count) || 0} 筆`;
+  return row.message || '目前無法索引';
+}
+
+function weiboSourceCardsHTML() {
+  const rows = coverage.filter(row => row.category === '官方社群');
+  return `<div class="weibo-entry-state"><strong>微博已納入來源</strong><span>目前免費版使用官方帳號直達，確保不把論壇、轉載或帳號首頁冒充原貼。請開啟帳號後，以目前關鍵字在微博內查找。</span><div class="weibo-entry-grid">${rows.map(row => {
+    const url = safeUrl(row.officialUrl);
+    return `<section class="weibo-entry-card"><div><small>✓ 官方微博</small><h3>${esc(row.name.replace(/微博$/, ''))}</h3><p>${esc(row.verifiedIdentity || '')}</p></div><div class="weibo-entry-actions">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">開啟官方微博 ↗</a>` : ''}<button type="button" data-copy-current-query>複製目前關鍵字</button></div></section>`;
+  }).join('')}</div></div>`;
 }
 
 function updateStats() {
   const data = filteredArticles();
   $('#articleCount').textContent = data.length;
-  $('#activeDayCount').textContent = new Set(data.map(article => ymd(article.seen)).filter(Boolean)).size;
+  $('#activeDayCount').textContent = new Set(data.map(article => article.publicationDay || ymd(article.seen)).filter(Boolean)).size;
   $('#sourceCount').textContent = new Set(data.map(article => article.domain).filter(Boolean)).size;
   renderVolume(data);
   renderTopicInsights(data);
@@ -209,9 +255,12 @@ function render() {
           <div class="thumb fallback-thumb source-${esc(article.sourceType)}">${initial}</div>
         </article>`;
       }).join('')
-    : '<div class="empty-state"><strong>目前沒有符合篩選條件的內容</strong><span>可切回「全部」來源，或放寬關鍵字與日期範圍。</span></div>';
+    : (typeFilter === '官方社群'
+      ? weiboSourceCardsHTML()
+      : '<div class="empty-state"><strong>目前沒有符合篩選條件的內容</strong><span>可切回「全部」來源，或放寬關鍵字與日期範圍。</span></div>');
   $('#loadMore').hidden = visible >= data.length;
   $$('[data-save-url]').forEach(button => button.addEventListener('click', () => toggleSaved(button.dataset.saveUrl)));
+  $$('[data-copy-current-query]').forEach(button => button.addEventListener('click', copyCurrentQuery));
   updateSavedCount();
 }
 
@@ -283,23 +332,28 @@ async function search(query) {
       domain: String(item.domain || '官方來源'),
       sourceType: String(item.sourceType || '官方來源'),
       seen: String(item.seendate || ''),
+      publicationDay: String(item.publicationDay || ''),
       url: safeUrl(item.url),
       publisherUrl: safeUrl(item.publisherUrl),
       excerpt: String(item.excerpt || ''),
       sourceDomain: String(item.sourceDomain || ''),
     }));
     const updated = result.fetchedAt ? new Date(result.fetchedAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }) : '剛剛';
-    const unavailable = coverage.filter(row => row.status !== 'ok').length;
+    const unavailable = coverage.filter(row => row.status === 'unavailable').length;
+    const stale = coverage.filter(row => row.status === 'stale').length;
+    const manual = coverage.filter(row => row.status === 'manual').length;
+    const attention = unavailable + stale;
     const cacheNote = result.cache === 'stale' ? '｜使用最近一次可用快取' : '';
+    const weiboNote = manual ? `｜${manual} 個微博來源已納入（官方直達）` : '';
     if (articles.length) {
-      statusBox.textContent = `搜尋完成：${articles.length} 筆公開內容｜更新：${updated}${unavailable ? `｜${unavailable} 個來源索引受限，可由「來源覆蓋」直達官網` : ''}${cacheNote}`;
+      statusBox.textContent = `搜尋完成：${articles.length} 筆公開內容｜更新：${updated}${attention ? `｜${attention} 個自動索引需注意` : ''}${weiboNote}${cacheNote}`;
     } else {
-      statusBox.textContent = `搜尋完成：0 筆公開內容｜更新：${updated}。這是有效的零筆結果；可放寬關鍵字或日期範圍。${unavailable ? `另有 ${unavailable} 個來源索引受限。` : ''}`;
+      statusBox.textContent = `搜尋完成：0 筆公開內容｜更新：${updated}。這是有效的零筆結果；可放寬關鍵字或日期範圍。${attention ? `另有 ${attention} 個自動索引需注意。` : ''}${weiboNote}`;
     }
-    statusBox.classList.toggle('status-warning', unavailable > 0);
+    statusBox.classList.toggle('status-warning', attention > 0);
   } catch (error) {
     articles = [];
-    coverage = [];
+    coverage = DEFAULT_WEIBO_SOURCES.map(source => ({ ...source }));
     statusBox.textContent = `搜尋未完成：${error.message}。請稍後再試。`;
     statusBox.classList.add('status-warning');
   } finally {
@@ -436,12 +490,13 @@ function renderSaved() {
 
 function openSources(event) {
   if (event) event.preventDefault();
-  const counts = Object.fromEntries(sourceCounts());
+  const counts = Object.fromEntries(sourceCounts(articles));
   const resultSources = [...new Set(articles.map(article => article.domain))];
   const statusRows = coverage.map(row => {
     const url = safeUrl(row.officialUrl);
-    const status = row.status === 'ok' ? `已索引 ${Number(row.count) || 0} 筆` : '自動索引受限';
-    return `<div class="coverage-detail"><div><strong>${esc(row.name)}</strong><small>${esc(row.category)} · ${esc(status)}</small></div>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">官方入口 ↗</a>` : ''}</div>`;
+    const status = coverageStatusText(row);
+    const identity = row.verifiedIdentity ? ` · ${row.verifiedIdentity}` : '';
+    return `<div class="coverage-detail"><div><strong>${esc(row.name)}</strong><small>${esc(row.category)} · ${esc(status + identity)}</small></div>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${row.status === 'manual' ? '官方微博' : '官方入口'} ↗</a>` : ''}</div>`;
   }).join('');
   const filterRows = resultSources.length
     ? resultSources.sort((a, b) => (counts[b] || 0) - (counts[a] || 0)).map(name => `<div class="coverage-detail"><div><strong>${esc(name)}</strong><small>本次命中 ${counts[name] || 0} 筆</small></div><button data-filter-source="${esc(name)}" type="button">只看此來源</button></div>`).join('')
@@ -465,7 +520,7 @@ function openTopicArticles(index) {
 function briefHTML() {
   const data = filteredArticles();
   const sourceCount = new Set(data.map(article => article.domain)).size;
-  const dayCount = new Set(data.map(article => ymd(article.seen)).filter(Boolean)).size;
+  const dayCount = new Set(data.map(article => article.publicationDay || ymd(article.seen)).filter(Boolean)).size;
   const top = data.slice(0, 12);
   return `<p><strong>監測條件：</strong>${esc(lastQuery || $('#searchInput').value)}<br><strong>期間：</strong>${esc($('#dateFrom').value)} 至 ${esc($('#dateTo').value)}${sourceFilter ? `<br><strong>來源篩選：</strong>${esc(sourceFilter)}` : ''}${typeFilter ? `<br><strong>類型篩選：</strong>${esc(typeFilter)}` : ''}</p><div class="brief-summary"><div><strong>${data.length}</strong><span>公開內容</span></div><div><strong>${sourceCount}</strong><span>命中來源</span></div><div><strong>${dayCount}</strong><span>有資料日期</span></div><div><strong>${data.filter(article => safeUrl(article.url)).length}</strong><span>可點來源</span></div></div><p class="brief-disclaimer">本簡報整理來源方公開內容，不代表本站立場；篇數不等同討論度。</p><h3>最新內容</h3>${top.length ? `<ol class="brief-list">${top.map(article => `<li><a href="${esc(safeUrl(article.url))}" target="_blank" rel="noopener noreferrer">${esc(article.title)}</a><br><small>${esc(article.domain)} · ${esc(fmtDate(article.seen))}</small></li>`).join('')}</ol>` : '<div class="empty-state">目前沒有可製作簡報的搜尋結果。</div>'}`;
 }
@@ -478,7 +533,7 @@ function openBrief(event) {
 
 function openGuide() {
   const query = $('#searchInput').value;
-  $('#workspaceContent').innerHTML = `<div class="workspace-query"><small>目前查詢</small><code>${esc(query)}</code></div><h3>怎麼搜尋</h3><ul><li>可輸入繁體或簡體；系統會把常見繁體詞轉為簡體再查詢。</li><li>空格可組合多個概念，例如 <code>台灣 軍演 海警</code>。</li><li>可使用 <code>AND</code>、<code>OR</code> 與引號，但建議先用簡短關鍵字取得較完整結果。</li><li>不論輸入何種主題，系統都會加上涉台條件，避免混入無關內容。</li></ul><h3>來源規則</h3><p>自動搜尋只接受國台辦、外交部、國防部、中國軍網、新華社、人民網、央視等白名單官方網域。微博不允許穩定的無登入自動擷取，因此東部戰區與中國軍號會提供官方帳號直達；同源內容則由國防部、中國軍網與中國軍號官網補足。</p><h3>數字怎麼看</h3><p>「篇數趨勢」是實際搜尋到的每日發布筆數，不包含按讚、留言、轉發，也不代表輿論支持度。</p>`;
+  $('#workspaceContent').innerHTML = `<div class="workspace-query"><small>目前查詢</small><code>${esc(query)}</code></div><h3>怎麼搜尋</h3><ul><li>可輸入繁體或簡體；系統會把常見繁體詞轉為簡體再查詢。</li><li>空格可組合多個概念，例如 <code>台灣 軍演 海警</code>。</li><li>可使用 <code>AND</code>、<code>OR</code> 與引號，但建議先用簡短關鍵字取得較完整結果。</li><li>不論輸入何種主題，系統都會加上涉台條件，避免混入無關內容。</li></ul><h3>來源規則</h3><p>自動搜尋只接受國台辦、外交部、國防部、中國軍網、新華社、人民網、央視等白名單官方網域。微博已納入東部戰區與中國軍號兩個官方帳號，免費版採官方原站直達；同源內容由國防部、中國軍網與中國軍號官網補足。</p><p>微博官方 API 的免費層只提供本人資料，監測其他帳號需另行授權或付費，因此本站不使用違反平台規則的自動爬蟲。可查看 <a href="https://open.weibo.com/cli/index" target="_blank" rel="noopener noreferrer">微博官方 API 方案 ↗</a>。</p><h3>數字怎麼看</h3><p>「篇數趨勢」是實際搜尋到的每日發布筆數，不包含按讚、留言、轉發，也不代表輿論支持度。</p>`;
   openModal('workspaceModal');
 }
 
@@ -503,6 +558,15 @@ function toast(message) {
   node.classList.add('show');
   clearTimeout(node._timer);
   node._timer = setTimeout(() => node.classList.remove('show'), 3200);
+}
+
+async function copyCurrentQuery() {
+  try {
+    await navigator.clipboard.writeText($('#searchInput').value.trim());
+    toast('目前關鍵字已複製，可貼到微博帳號內查找');
+  } catch {
+    toast('瀏覽器未允許複製');
+  }
 }
 
 $('#searchForm').addEventListener('submit', event => {
@@ -556,6 +620,10 @@ $('#settingsForm').addEventListener('submit', event => {
 });
 
 $$('.type-chip').forEach(button => button.addEventListener('click', () => {
+  if (button.dataset.type === '官方社群' && $('#resultsArea').hidden) {
+    openSources();
+    return;
+  }
   typeFilter = button.dataset.type;
   sourceFilter = '';
   visible = pageSize;
@@ -595,12 +663,7 @@ $('#guideBtn').addEventListener('click', openGuide);
 $('#notificationBtn').addEventListener('click', openSources);
 
 $('#copyQueryBtn').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText($('#searchInput').value);
-    toast('目前查詢已複製');
-  } catch {
-    toast('瀏覽器未允許複製');
-  }
+  await copyCurrentQuery();
 });
 $('#applyDefenseQueryBtn').addEventListener('click', () => {
   const query = '台灣 軍演 東部戰區';

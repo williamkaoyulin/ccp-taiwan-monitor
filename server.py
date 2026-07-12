@@ -26,10 +26,10 @@ SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
 UPSTREAM_LIMIT = threading.BoundedSemaphore(3)
 CACHE_LOCK = threading.Lock()
 SEARCH_CACHE = {}
-WEIBO_CACHE = {}
 CACHE_TTL = 15 * 60
 STALE_TTL = 6 * 60 * 60
 MAX_CACHE_ENTRIES = 120
+LOCAL_TZ = timezone(timedelta(hours=8))
 
 STATIC_FILES = {
     "/": "index.html",
@@ -72,21 +72,29 @@ SEARCH_GROUPS = {
 }
 
 WEIBO_ACCOUNTS = (
-    {"uid": "7483054836", "name": "東部戰區", "officialUrl": "https://weibo.com/u/7483054836"},
-    {"uid": "7739029497", "name": "中國軍號", "officialUrl": "https://weibo.com/u/7739029497"},
+    {
+        "uid": "7483054836",
+        "name": "東部戰區",
+        "officialUrl": "https://weibo.com/u/7483054836",
+        "category": "官方社群",
+        "mode": "official_entry",
+        "verifiedIdentity": "中國人民解放軍東部戰區官方微博",
+    },
+    {
+        "uid": "7739029497",
+        "name": "中國軍號",
+        "officialUrl": "https://weibo.com/u/7739029497",
+        "category": "官方社群",
+        "mode": "official_entry",
+        "verifiedIdentity": "中國人民解放軍新聞傳播中心官方微博",
+    },
 )
 
-RSSHUB_BASES = tuple(
-    value.strip().rstrip("/")
-    for value in os.getenv(
-        "RSSHUB_BASES",
-        "",
-    ).split(",")
-    if value.strip()
-)
+WEIBO_API_INFO_URL = "https://open.weibo.com/cli/index"
+WEIBO_MANUAL_MESSAGE = "官方帳號已納入；免費版提供原站直達，自動匯入需微博官方 API 的非本人資料權限"
 
 TRAD_TO_SIMP = str.maketrans({
-    "臺": "台", "灣": "湾", "軍": "军", "戰": "战", "國": "国", "獨": "独", "統": "统",
+    "臺": "台", "灣": "湾", "軍": "军", "戰": "战", "國": "国", "獨": "独", "統": "统", "辦": "办",
     "區": "区", "備": "备", "機": "机", "艦": "舰", "習": "习", "聯": "联", "聲": "声",
     "動": "动", "態": "态", "報": "报", "導": "导", "發": "发", "佈": "布", "華": "华", "對": "对",
     "經": "经", "濟": "济", "貿": "贸", "易": "易", "制": "制", "裁": "裁", "會": "会",
@@ -94,9 +102,11 @@ TRAD_TO_SIMP = str.maketrans({
     "演": "演", "練": "练", "圍": "围", "島": "岛", "東": "东", "號": "号", "聞": "闻",
     "與": "与", "邊": "边", "訓": "训", "實": "实", "彈": "弹", "擊": "击", "飛": "飞",
     "術": "术", "權": "权", "維": "维", "護": "护", "則": "则", "後": "后", "體": "体",
+    "劍": "剑", "賴": "赖", "執": "执", "懲": "惩", "戒": "戒", "針": "针", "鋒": "锋",
+    "艙": "舱", "處": "处", "嚴": "严", "應": "应", "颱": "台", "風": "风", "諸": "诸",
 })
 
-BASELINE_TERMS = ("台湾", "台海", "台岛", "两岸", "台独", "统一", "武统", "赖清德")
+BASELINE_TERMS = ("台湾", "台海", "台岛", "两岸", "台独", "统一", "武统", "赖清德", "涉台", "对台", "金门")
 POLICY_TERMS = ("对台", "涉台", "台独", "两岸", "统一", "台海", "东部战区", "解放军", "国台办", "军演", "海警")
 FOCUS_TERMS = ("对台", "涉台", "台湾", "台岛", "台独", "两岸", "统一", "台海", "东部战区", "国台办", "赖清德", "金门")
 SPAM_TITLE = re.compile(
@@ -106,7 +116,17 @@ SPAM_TITLE = re.compile(
     re.I,
 )
 GENERIC_OFFICIAL_TITLE = re.compile(r"外交部.*(?:记者会|答问)|国防部.*(?:发布|答问)|国务院台办|国台办|新闻发布会", re.I)
-SOURCE_SIGNAL_TITLE = re.compile(r"东部战区|中国军号|解放军.*台|海警.*(?:台|金门)", re.I)
+NON_CONTENT_TITLE = re.compile(
+    r"^(?:中共中央台湾工作办公室|中共中央台办|国务院台湾事务办公室|中华人民共和国外交部|"
+    r"中华人民共和国国防部|新华网|人民网|央视网|中国军网|中国台湾网)$",
+    re.I,
+)
+SOURCE_SIGNAL_TITLE = re.compile(
+    r"东部战区.*(?:台|海峡|演训|军演|战备)|(?:台|海峡|演训|军演|战备).*东部战区|"
+    r"中国军号.*(?:台|海峡|演训|军演)|(?:台|海峡|演训|军演).*中国军号|"
+    r"解放军.*(?:台|海峡)|海警.*(?:台|金门)",
+    re.I,
+)
 TOKEN_ALIASES = {
     "军演": ("军演", "演习", "演训", "操演", "联合利剑"),
     "军事": ("军事", "军方", "解放军", "战区", "战备"),
@@ -114,6 +134,8 @@ TOKEN_ALIASES = {
     "制裁": ("制裁", "惩戒", "反制", "限制"),
     "海警": ("海警", "执法", "巡查"),
     "国台办": ("国台办", "台办"),
+    "联合利剑": ("联合利剑", "利剑演习", "联合演训"),
+    "东部战区": ("东部战区", "东部战区发布"),
 }
 
 
@@ -163,12 +185,20 @@ def to_seen(value):
         except Exception:
             return ""
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=LOCAL_TZ)
     return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
-def in_range(seen, date_from, date_to):
-    day = str(seen or "")[:8]
+def publication_day_from_seen(seen):
+    try:
+        value = datetime.strptime(str(seen), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+        return value.astimezone(LOCAL_TZ).strftime("%Y-%m-%d")
+    except Exception:
+        return ""
+
+
+def in_range(value, date_from, date_to):
+    day = str(value or "").replace("-", "")[:8]
     return date_from.replace("-", "") <= day <= date_to.replace("-", "")
 
 
@@ -187,16 +217,28 @@ def effective_query(user_query):
 def query_tokens(value):
     normalized = simplify(value)
     chunks = re.findall(r"[\u4e00-\u9fff]{2,}|[A-Za-z0-9]{2,}", normalized)
-    ignored = {"AND", "OR", "NOT", "台湾", "台海", "两岸"}
-    return [chunk.lower() for chunk in chunks if chunk.upper() not in ignored and chunk not in ignored]
+    ignored = {"AND", "OR", "NOT"}
+    generic_terms = ("台湾", "台海", "两岸", "对台", "涉台")
+    tokens = []
+    for chunk in chunks:
+        if chunk.upper() in ignored:
+            continue
+        if re.fullmatch(r"[\u4e00-\u9fff]+", chunk):
+            reduced = chunk
+            for term in generic_terms:
+                reduced = reduced.replace(term, " ")
+            tokens.extend(part.lower() for part in re.findall(r"[\u4e00-\u9fff]{2,}", reduced))
+        else:
+            tokens.append(chunk.lower())
+    return tokens
 
 
 def social_matches(text, user_query):
-    normalized = simplify(strip_html(text)).lower()
-    if not any(term.lower() in normalized for term in BASELINE_TERMS):
+    normalized = simplify(strip_html(text)).lower().replace("应对台风", "应对风灾")
+    if not any(term.lower() in normalized for term in FOCUS_TERMS):
         return False
     tokens = query_tokens(user_query)
-    return not tokens or any(token in normalized for token in tokens)
+    return not tokens or any(token_in_text(token, normalized) for token in tokens)
 
 
 def token_in_text(token, text):
@@ -209,8 +251,9 @@ def indexed_result_matches(title, description, user_query, category, domain=""):
     text = text.replace("应对台风", "应对风灾")
     if SPAM_TITLE.search(text):
         return False
+    if NON_CONTENT_TITLE.fullmatch(simplify(strip_html(title)).strip()):
+        return False
     has_baseline = any(term in text for term in BASELINE_TERMS)
-    has_focus = any(term in text for term in FOCUS_TERMS)
     tokens = query_tokens(user_query)
     has_query_token = not tokens or any(token_in_text(token, text.lower()) for token in tokens)
     # Google indexes the body of ministry transcripts even when their title is only a date.
@@ -218,7 +261,7 @@ def indexed_result_matches(title, description, user_query, category, domain=""):
         if domain == "gwytb.gov.cn":
             return True
         if not tokens:
-            return has_baseline or has_focus or bool(GENERIC_OFFICIAL_TITLE.search(text))
+            return has_baseline or bool(SOURCE_SIGNAL_TITLE.search(text)) or bool(GENERIC_OFFICIAL_TITLE.search(text))
         return has_query_token or bool(GENERIC_OFFICIAL_TITLE.search(text))
     if domain in {"mod.gov.cn", "junhao.mil.cn"} and GENERIC_OFFICIAL_TITLE.search(text):
         return True
@@ -227,8 +270,8 @@ def indexed_result_matches(title, description, user_query, category, domain=""):
     if has_query_token and SOURCE_SIGNAL_TITLE.search(text):
         return True
     if not tokens:
-        return has_focus
-    return has_focus and has_query_token
+        return has_baseline or bool(SOURCE_SIGNAL_TITLE.search(text))
+    return (has_baseline or bool(SOURCE_SIGNAL_TITLE.search(text))) and has_query_token
 
 
 def google_group_search(category, domains, user_query, date_from, date_to):
@@ -257,7 +300,8 @@ def google_group_search(category, domains, user_query, date_from, date_to):
         if source_name and title.endswith(" - " + source_name):
             title = title[: -(len(source_name) + 3)].strip()
         seen = to_seen(item.findtext("pubDate"))
-        if not title or not link or not seen or not in_range(seen, date_from, date_to):
+        publication_day = publication_day_from_seen(seen)
+        if not title or not link or not seen or not publication_day or not in_range(publication_day, date_from, date_to):
             continue
         if not indexed_result_matches(title, description, user_query, category, domain):
             continue
@@ -271,84 +315,11 @@ def google_group_search(category, domains, user_query, date_from, date_to):
             "officialSource": True,
             "language": "簡體中文",
             "seendate": seen,
+            "publicationDay": publication_day,
             "excerpt": "",
             "socialimage": "",
         })
     return articles
-
-
-def parse_feed(raw, account, user_query, date_from, date_to):
-    root = ET.fromstring(raw)
-    items = root.findall("./channel/item")
-    if not items:
-        items = root.findall(".//{http://www.w3.org/2005/Atom}entry")
-    articles = []
-    for item in items[:60]:
-        is_atom = item.tag.endswith("entry")
-        if is_atom:
-            ns = "{http://www.w3.org/2005/Atom}"
-            title = item.findtext(ns + "title") or ""
-            content = item.findtext(ns + "content") or item.findtext(ns + "summary") or ""
-            link_node = item.find(ns + "link")
-            link = link_node.attrib.get("href", "") if link_node is not None else ""
-            published = item.findtext(ns + "published") or item.findtext(ns + "updated") or ""
-        else:
-            title = item.findtext("title") or ""
-            content = item.findtext("description") or item.findtext("content:encoded") or ""
-            link = item.findtext("link") or ""
-            published = item.findtext("pubDate") or item.findtext("dc:date") or ""
-        clean_title = strip_html(title)
-        clean_content = strip_html(content)
-        seen = to_seen(published)
-        if not seen or not in_range(seen, date_from, date_to):
-            continue
-        if not social_matches(clean_title + " " + clean_content, user_query):
-            continue
-        if not link.startswith(("https://weibo.com/", "https://www.weibo.com/", "https://m.weibo.cn/")):
-            link = account["officialUrl"]
-        articles.append({
-            "title": clean_title[:260] or clean_content[:80] or f"{account['name']}官方貼文",
-            "url": link,
-            "publisherUrl": account["officialUrl"],
-            "domain": account["name"] + "（微博）",
-            "sourceDomain": "weibo.com",
-            "sourceType": "官方社群",
-            "officialSource": True,
-            "language": "簡體中文",
-            "seendate": seen,
-            "excerpt": clean_content[:420],
-            "socialimage": "",
-        })
-    return articles
-
-
-def fetch_weibo(account, user_query, date_from, date_to):
-    if not RSSHUB_BASES:
-        raise RuntimeError("微博未提供穩定的無登入公開 API；請由官方入口直達")
-    cache_key = account["uid"]
-    now = time.time()
-    with CACHE_LOCK:
-        cached = WEIBO_CACHE.get(cache_key)
-    if cached and now - cached[0] < CACHE_TTL:
-        raw, provider = cached[1], cached[2]
-        return parse_feed(raw, account, user_query, date_from, date_to), provider
-
-    errors = []
-    for base in RSSHUB_BASES:
-        route = f"{base}/weibo/user/{account['uid']}"
-        try:
-            request = Request(route, headers={"User-Agent": "Mozilla/5.0 CrossStraitRadar/1.0", "Accept": "application/rss+xml, application/atom+xml"})
-            with open_url(request, 7) as response:
-                raw = response.read(2_000_000)
-            if not raw.lstrip().startswith((b"<?xml", b"<rss", b"<feed")):
-                raise RuntimeError("not an XML feed")
-            ET.fromstring(raw)
-            with CACHE_LOCK:
-                WEIBO_CACHE[cache_key] = (now, raw, base)
-            return parse_feed(raw, account, user_query, date_from, date_to), base
-        except Exception as exc:
-            errors.append(f"{urlparse(base).hostname}: {type(exc).__name__}")
-    raise RuntimeError("微博公開索引無法連線（" + ", ".join(errors[:3]) + "）")
 
 
 def deduplicate(articles):
@@ -356,7 +327,9 @@ def deduplicate(articles):
     seen = set()
     for article in sorted(articles, key=lambda item: (item.get("seendate", ""), item.get("domain", ""), item.get("title", "")), reverse=True):
         normalized_title = re.sub(r"[^\w\u4e00-\u9fff]+", "", simplify(article.get("title", "")).lower())[:180]
-        key = (article.get("sourceType"), normalized_title)
+        canonical_url = str(article.get("url", "")).split("#", 1)[0]
+        source_identity = article.get("accountUid") or article.get("sourceDomain") or article.get("domain")
+        key = (source_identity, canonical_url or normalized_title)
         if not normalized_title or key in seen:
             continue
         seen.add(key)
@@ -393,24 +366,17 @@ def news_search(user_query, date_from, date_to):
     coverage = []
     errors = []
     futures = {}
-    with ThreadPoolExecutor(max_workers=5) as executor:
+    with ThreadPoolExecutor(max_workers=3) as executor:
         for category, domains in SEARCH_GROUPS.items():
             future = executor.submit(google_group_search, category, domains, user_query, date_from, date_to)
             futures[future] = (category, None)
-        for account in WEIBO_ACCOUNTS:
-            future = executor.submit(fetch_weibo, account, user_query, date_from, date_to)
-            futures[future] = ("官方社群", account)
 
         for future in as_completed(futures):
             category, account = futures[future]
             label = account["name"] + "微博" if account else category
             try:
-                value = future.result()
+                items = future.result()
                 provider = "Google 新聞官方網域索引"
-                if account:
-                    items, provider = value
-                else:
-                    items = value
                 articles.extend(items)
                 coverage.append({
                     "name": label,
@@ -431,9 +397,25 @@ def news_search(user_query, date_from, date_to):
                     "officialUrl": account["officialUrl"] if account else "",
                 })
 
+    for account in WEIBO_ACCOUNTS:
+        coverage.append({
+            "name": account["name"] + "微博",
+            "category": account["category"],
+            "status": "manual",
+            "count": 0,
+            "provider": "微博官方帳號",
+            "officialUrl": account["officialUrl"],
+            "apiInfoUrl": WEIBO_API_INFO_URL,
+            "message": WEIBO_MANUAL_MESSAGE,
+            "verifiedIdentity": account["verifiedIdentity"],
+        })
+
     articles = deduplicate(articles)
+    for row in coverage:
+        if row["status"] == "ok":
+            row["count"] = sum(1 for article in articles if article.get("sourceType") == row["category"])
     result = {
-        "provider": "Google 新聞官方網域索引；微博官方帳號直達",
+        "provider": "Google 新聞官方網域索引＋微博官方帳號直達",
         "fetchedAt": datetime.now(timezone.utc).isoformat(),
         "query": simplify(user_query),
         "articles": articles,

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="mobile.css" />
   <link rel="stylesheet" href="mobile2.css" />
   <link rel="stylesheet" href="enhancements.css" />
-  <link rel="stylesheet" href="china.css?v=1" />
+  <link rel="stylesheet" href="china.css?v=2" />
 </head>
 <body>
   <div class="shell">
@@ -39,7 +39,7 @@
 
       <div class="coverage-card">
         <span class="pulse"></span>
-        <div><strong>官方來源監測中</strong><small>公開索引 · 15 分鐘快取</small></div>
+        <div><strong>官方來源監測中</strong><small>網頁索引 · 微博直達</small></div>
       </div>
       <div class="user"><span>台</span><div><strong>對台訊息工作區</strong><small>共同分析介面</small></div><button id="userMenuBtn" aria-label="工作區說明">⋯</button></div>
     </aside>
@@ -79,7 +79,12 @@
           <button class="type-chip" data-type="政府機關" type="button">政府機關</button>
           <button class="type-chip" data-type="軍方發布" type="button">軍方發布</button>
           <button class="type-chip" data-type="官方媒體" type="button">官方媒體</button>
-          <button class="type-chip" data-type="官方社群" type="button">官方社群</button>
+          <button class="type-chip" data-type="官方社群" type="button">官方微博入口</button>
+        </div>
+        <div class="weibo-source-strip" role="note">
+          <span class="weibo-mark" aria-hidden="true">微</span>
+          <div><strong>微博來源已納入</strong><small>東部戰區、中國軍號 · 免費版採官方原站直達</small></div>
+          <div class="weibo-strip-actions"><a href="https://weibo.com/u/7483054836" target="_blank" rel="noopener noreferrer">東部戰區 ↗</a><a href="https://weibo.com/u/7739029497" target="_blank" rel="noopener noreferrer">中國軍號 ↗</a></div>
         </div>
       </section>
 
@@ -139,7 +144,7 @@
 
   <div class="modal-backdrop" id="briefModal" hidden><section class="modal brief-modal" role="dialog" aria-modal="true" aria-labelledby="briefTitle"><div class="modal-head"><div><p class="eyebrow">DAILY BRIEF</p><h2 id="briefTitle">對台訊息簡報</h2></div><button class="modal-close" data-close="briefModal" aria-label="關閉">×</button></div><div id="briefContent" class="brief-content"></div><div class="modal-actions"><button id="copyBriefBtn" type="button">複製文字</button><button class="primary" id="printBriefBtn" type="button">列印／存成 PDF</button></div></section></div>
 
-  <div class="modal-backdrop" id="sourcesModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle"><div class="modal-head"><div><p class="eyebrow">SOURCE COVERAGE</p><h2 id="sourcesTitle">來源覆蓋與連線狀態</h2></div><button class="modal-close" data-close="sourcesModal" aria-label="關閉">×</button></div><p class="modal-note">篇數為本次搜尋實際命中數。微博因平台登入與反爬限制，若公開索引不可用，仍提供官方帳號直達入口。</p><div id="sourcesContent" class="source-table"></div><div class="modal-actions"><button id="clearSourceFilter" type="button">顯示全部來源</button></div></section></div>
+  <div class="modal-backdrop" id="sourcesModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle"><div class="modal-head"><div><p class="eyebrow">SOURCE COVERAGE</p><h2 id="sourcesTitle">來源覆蓋與連線狀態</h2></div><button class="modal-close" data-close="sourcesModal" aria-label="關閉">×</button></div><p class="modal-note">篇數為本次搜尋實際命中數。東部戰區與中國軍號微博已正式列入來源；免費版提供官方帳號直達，不以未授權爬蟲或二手轉載冒充原貼。</p><div id="sourcesContent" class="source-table"></div><div class="modal-actions"><button id="clearSourceFilter" type="button">顯示全部來源</button></div></section></div>
 
   <div class="modal-backdrop" id="savedModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="savedTitle"><div class="modal-head"><div><p class="eyebrow">BOOKMARKS</p><h2 id="savedTitle">重要標記</h2></div><button class="modal-close" data-close="savedModal" aria-label="關閉">×</button></div><p class="modal-note">點訊息卡片的星號即可收藏；標記保存在這台瀏覽器。</p><div id="savedContent" class="saved-articles"></div></section></div>
 
@@ -149,6 +154,6 @@
 
   <div class="loading-overlay" id="loadingOverlay" hidden role="status" aria-live="polite"><div class="loading-card"><span class="loading-spinner"></span><strong>正在搜尋官方公開來源</strong><small id="loadingQuery">請稍候，正在比對部會、軍方、官媒與社群索引…</small></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

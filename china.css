@@ -104,6 +104,48 @@
 }
 .source-preview a:hover { border-color: #bf817a; color: #71323b; }
 
+.weibo-source-strip {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #ead2ce;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #fff8f6, #fff);
+}
+.weibo-mark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #71323b;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+}
+.weibo-source-strip strong,
+.weibo-source-strip small { display: block; }
+.weibo-source-strip strong { color: #4f3338; font-size: 13px; }
+.weibo-source-strip small { margin-top: 3px; color: #8a7377; font-size: 11px; line-height: 1.5; }
+.weibo-strip-actions { display: flex; gap: 7px; }
+.weibo-strip-actions a {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid #dfc5c0;
+  border-radius: 8px;
+  background: #fff;
+  color: #71323b;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.weibo-strip-actions a:hover { border-color: #a84e46; background: #fff4f1; }
+
 .article-excerpt { color: #5f6d69 !important; }
 .muted-excerpt { color: #84908d !important; }
 .thumb { background: linear-gradient(145deg, #5d3037, #bd766c); }
@@ -152,8 +194,52 @@
 .health-dot { width: 8px; height: 8px; border-radius: 50%; }
 .health-dot.ok { background: #30936d; }
 .health-dot.warn { background: #d08a2d; }
+.health-dot.manual { background: #557caa; }
 .health-ok { background: #e7f4ed !important; color: #217451 !important; }
 .health-warn { background: #fff0d8 !important; color: #9a6119 !important; }
+.health-info { background: #eaf1f8 !important; color: #365d86 !important; }
+
+.weibo-entry-state {
+  padding: 24px;
+  border: 1px solid #ead9d5;
+  border-radius: 14px;
+  background: #fffaf8;
+}
+.weibo-entry-state > strong,
+.weibo-entry-state > span { display: block; }
+.weibo-entry-state > strong { color: #4e3338; font-size: 18px; }
+.weibo-entry-state > span { max-width: 720px; margin-top: 7px; color: #786b68; font-size: 13px; line-height: 1.7; }
+.weibo-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.weibo-entry-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 180px;
+  padding: 17px;
+  border: 1px solid #ead7d3;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(76, 38, 43, .05);
+}
+.weibo-entry-card small { color: #a84e46; font-weight: 800; }
+.weibo-entry-card h3 { margin: 8px 0 5px; color: #432f33; font-size: 18px; }
+.weibo-entry-card p { margin: 0; color: #807370; font-size: 12px; line-height: 1.6; }
+.weibo-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.weibo-entry-actions a,
+.weibo-entry-actions button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 11px;
+  border: 1px solid #dcc7c3;
+  border-radius: 8px;
+  background: #fff;
+  color: #71323b;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.weibo-entry-actions a { border-color: #71323b; background: #71323b; color: #fff; }
 
 .coverage-detail {
   display: grid;
@@ -195,6 +281,13 @@
   .coverage-detail a,
   .coverage-detail button { min-height: 44px; }
   .source-table { min-width: 0; }
+  .weibo-source-strip { grid-template-columns: 40px minmax(0, 1fr); }
+  .weibo-strip-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  .weibo-strip-actions a { justify-content: center; min-height: 44px; }
+  .weibo-entry-state { padding: 17px; }
+  .weibo-entry-grid { grid-template-columns: 1fr; }
+  .weibo-entry-actions a,
+  .weibo-entry-actions button { flex: 1 1 140px; justify-content: center; min-height: 46px; }
 }
 
 @media (min-width: 761px) and (max-width: 1050px) {
