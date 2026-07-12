@@ -1,0 +1,206 @@
+:root {
+  --green: #71323b;
+  --green2: #ad564d;
+  --navy: #2d2024;
+  --paper: #f7f4f2;
+  --line: #e8dedb;
+  --shadow: 0 12px 36px rgba(63, 31, 35, .08);
+}
+
+.sidebar { background: #2d2024; }
+.nav-item:hover,
+.nav-item.active { background: #493036; }
+.nav-item.active { box-shadow: inset 3px 0 #e3a05c; }
+.nav-item.active span { color: #f0bd79; }
+.coverage-card { background: #432d32; border-color: #604047; }
+.pulse { background: #e3a05c; box-shadow: 0 0 0 5px rgba(227, 160, 92, .12); }
+.brand-mark { border-color: #86545c; }
+.brand-mark i { background: #e3a05c; }
+.brand small { color: #c2969d; }
+.user > span { background: #f1e3df; color: #71323b; }
+.eyebrow { color: #a84e46; }
+.primary,
+.search-btn { background: #71323b; box-shadow: 0 5px 16px rgba(113, 50, 59, .2); }
+.primary:hover,
+.search-btn:hover { background: #57232c; box-shadow: 0 7px 18px rgba(113, 50, 59, .28); }
+.searchbox:focus-within { outline-color: rgba(173, 86, 77, .12); border-color: #a84e46; }
+.chip.active,
+.chip:hover { border-color: #d19a93; background: #fbefec; color: #71323b; }
+.manage-chip { color: #71323b !important; }
+.verified-source { color: #71323b; background: #f8eae7; }
+.source-logo { color: #71323b; background: #f6eae7; }
+.original-link { color: #71323b !important; }
+.topic em::after,
+.source-row i { background: linear-gradient(90deg, #a84e46, #e3a05c); }
+.volume-total strong { color: #71323b; }
+.bar-day i { background: linear-gradient(180deg, #a84e46, #e6aaa1); }
+.bar-day i:hover { background: #71323b; }
+.bar-day i.zero-bar { opacity: .22; }
+.save.active { color: #bd7318; }
+
+.notice-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: -10px 0 18px;
+  padding: 12px 14px;
+  border: 1px solid #ecd7ae;
+  border-radius: 10px;
+  background: #fff9e9;
+  color: #685231;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.notice-banner strong { flex: 0 0 auto; color: #8a5c1e; }
+
+.type-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  overflow-x: auto;
+}
+.type-filters > span {
+  margin-right: 2px;
+  color: #899894;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.type-chip {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid #e0d6d3;
+  border-radius: 20px;
+  background: #fff;
+  color: #5f5552;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.type-chip:hover,
+.type-chip.active {
+  border-color: #bf817a;
+  background: #71323b;
+  color: #fff;
+}
+
+.source-preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 18px;
+}
+.source-preview span,
+.source-preview a {
+  padding: 5px 9px;
+  border: 1px solid #e5d9d6;
+  border-radius: 999px;
+  background: #fff;
+  color: #766764;
+  font-size: 11px;
+  text-decoration: none;
+}
+.source-preview a:hover { border-color: #bf817a; color: #71323b; }
+
+.article-excerpt { color: #5f6d69 !important; }
+.muted-excerpt { color: #84908d !important; }
+.thumb { background: linear-gradient(145deg, #5d3037, #bd766c); }
+.source-官方媒體 { background: linear-gradient(145deg, #5d4630, #c2925f); }
+.source-軍方發布 { background: linear-gradient(145deg, #293e3b, #718c80); }
+.source-官方社群 { background: linear-gradient(145deg, #6d2e35, #d05d54); }
+
+.empty-state strong,
+.empty-state span { display: block; }
+.empty-state strong { margin-bottom: 7px; color: #564c49; font-size: 15px; }
+.empty-state span { font-size: 12px; line-height: 1.6; }
+
+.source-row-button {
+  width: 100%;
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.source-row-button:hover { background: #fbf5f3; border-radius: 7px; }
+
+.health-row {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee6e3;
+}
+.health-row:last-child { border-bottom: 0; }
+.health-row strong,
+.health-row small { display: block; }
+.health-row strong { color: #554a47; font-size: 12px; }
+.health-row small { margin-top: 2px; color: #8a7e7a; font-size: 10px; }
+.health-row a {
+  min-width: 34px;
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #f5eeec;
+  color: #71323b;
+  text-decoration: none;
+}
+.health-dot { width: 8px; height: 8px; border-radius: 50%; }
+.health-dot.ok { background: #30936d; }
+.health-dot.warn { background: #d08a2d; }
+.health-ok { background: #e7f4ed !important; color: #217451 !important; }
+.health-warn { background: #fff0d8 !important; color: #9a6119 !important; }
+
+.coverage-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid #eee6e3;
+}
+.coverage-detail strong,
+.coverage-detail small { display: block; }
+.coverage-detail strong { color: #4e4542; font-size: 13px; }
+.coverage-detail small { margin-top: 4px; color: #887b77; font-size: 11px; }
+.coverage-detail a,
+.coverage-detail button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid #dfcfcb;
+  border-radius: 7px;
+  background: #fff;
+  color: #71323b;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.source-table h3 { margin: 20px 0 4px; color: #423936; font-size: 15px; }
+.source-table h3:first-child { margin-top: 4px; }
+.status-warning { background: #fff7e9; color: #8a5c1e; }
+.brief-disclaimer { padding: 10px 12px; border-radius: 8px; background: #fff7e2; color: #6c5839; }
+
+@media (max-width: 760px) {
+  .notice-banner { margin-top: 0; font-size: 12px; }
+  .type-filters { padding-bottom: 3px; }
+  .type-chip { min-height: 44px; }
+  .source-preview { max-width: 340px; }
+  .coverage-detail { align-items: start; }
+  .coverage-detail a,
+  .coverage-detail button { min-height: 44px; }
+  .source-table { min-width: 0; }
+}
+
+@media (min-width: 761px) and (max-width: 1050px) {
+  .brand > span:last-child { display: none; }
+  .brand { justify-content: center; margin: 0 0 34px; }
+  .nav-item { font-size: 0; justify-content: center; padding-inline: 8px; }
+  .nav-item span { font-size: 20px; }
+  .nav-item b { position: absolute; transform: translate(17px, -15px); font-size: 9px; }
+}

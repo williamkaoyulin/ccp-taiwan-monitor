@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="中共對台訊息雷達：搜尋中共官方部會、軍方、官媒與官方社群公開內容。" />
+  <meta name="theme-color" content="#4a1f25" />
+  <title>對台訊息雷達｜官方來源監測</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="advanced.css" />
+  <link rel="stylesheet" href="features.css" />
+  <link rel="stylesheet" href="features2.css" />
+  <link rel="stylesheet" href="mobile.css" />
+  <link rel="stylesheet" href="mobile2.css" />
+  <link rel="stylesheet" href="enhancements.css" />
+  <link rel="stylesheet" href="china.css?v=1" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" id="homeNav" href="#" aria-label="對台訊息雷達首頁">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>STRAIT</strong><small>OFFICIAL SIGNALS</small></span>
+      </a>
+
+      <nav aria-label="主要導覽">
+        <p class="nav-label">工作區</p>
+        <a class="nav-item active" href="#"><span>⌁</span>情報總覽</a>
+        <a class="nav-item" id="topicsNav" href="#watchlists"><span>◎</span>監測主題 <b id="topicCount">6</b></a>
+        <a class="nav-item" id="sourceNav" href="#coverage"><span>◫</span>來源覆蓋</a>
+        <a class="nav-item" id="savedNav" href="#"><span>⚑</span>重要標記 <b id="savedCount">0</b></a>
+        <p class="nav-label">工具</p>
+        <a class="nav-item" id="dailyBriefNav" href="#"><span>◴</span>每日簡報</a>
+        <a class="nav-item" id="settingsNav" href="#"><span>⚙</span>設定</a>
+      </nav>
+
+      <div class="coverage-card">
+        <span class="pulse"></span>
+        <div><strong>官方來源監測中</strong><small>公開索引 · 15 分鐘快取</small></div>
+      </div>
+      <div class="user"><span>台</span><div><strong>對台訊息工作區</strong><small>共同分析介面</small></div><button id="userMenuBtn" aria-label="工作區說明">⋯</button></div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">CROSS-STRAIT OFFICIAL SIGNALS</p>
+          <h1>中共對台訊息雷達</h1>
+          <p class="subtitle">鎖定中共官方部會、軍方、官媒與官方社群，整理公開涉台新聞、公告與貼文。</p>
+        </div>
+        <div class="header-actions"><button class="icon-btn" id="notificationBtn" aria-label="資料源通知">◇<span></span></button><button class="primary" id="briefBtn">＋ 建立每日簡報</button></div>
+      </header>
+
+      <div class="notice-banner" role="note"><strong>閱讀提醒</strong><span>本系統呈現來源方公開內容，不代表本站立場；「聲量」僅指搜尋到的公開內容篇數，不是社群互動或民意數據。</span></div>
+
+      <div class="mobile-tools"><button id="mobileBriefBtn">◴ 簡報</button><button id="mobileSourcesBtn">◫ 來源</button><button id="mobileSavedBtn">★ 標記</button><button id="mobileSettingsBtn">⚙ 設定</button></div>
+
+      <section class="search-panel">
+        <form id="searchForm">
+          <label class="searchbox"><span aria-hidden="true">⌕</span><input id="searchInput" value="涉台" maxlength="300" autocomplete="off" placeholder="輸入關鍵字，例如：軍演、台獨、經貿制裁…" /><kbd>↵</kbd></label>
+          <div class="search-actions"><button class="search-btn" id="searchBtn">搜尋官方訊息</button><button type="button" class="search-help-btn" id="guideBtn">？ 搜尋說明</button></div>
+          <div class="date-range">
+            <label><span>開始日期</span><input type="date" id="dateFrom" required></label>
+            <span class="date-arrow">→</span>
+            <label><span>結束日期</span><input type="date" id="dateTo" required></label>
+            <span class="english-only">✓ 僅收官方白名單來源</span>
+          </div>
+        </form>
+        <div class="quick-filters" id="watchlists">
+          <span>監測主題</span>
+          <button class="chip manage-chip" id="manageTopicsBtn" type="button">＋ 自訂主題</button>
+        </div>
+        <div class="type-filters" id="typeFilters" aria-label="來源類型篩選">
+          <span>來源類型</span>
+          <button class="type-chip active" data-type="" type="button">全部</button>
+          <button class="type-chip" data-type="政府機關" type="button">政府機關</button>
+          <button class="type-chip" data-type="軍方發布" type="button">軍方發布</button>
+          <button class="type-chip" data-type="官方媒體" type="button">官方媒體</button>
+          <button class="type-chip" data-type="官方社群" type="button">官方社群</button>
+        </div>
+      </section>
+
+      <section class="initial-state" id="initialState">
+        <span aria-hidden="true">⌕</span>
+        <h2>輸入關鍵字，開始監測公開涉台訊息</h2>
+        <p>也可直接選擇上方監測主題。搜尋完成後才會顯示真實結果、每日篇數與來源覆蓋。</p>
+        <div class="source-preview"><span>國台辦</span><span>外交部</span><span>國防部</span><a href="https://weibo.com/u/7483054836" target="_blank" rel="noopener noreferrer">東部戰區微博 ↗</a><a href="https://weibo.com/u/7739029497" target="_blank" rel="noopener noreferrer">中國軍號微博 ↗</a><span>新華社等官媒</span></div>
+      </section>
+
+      <div id="resultsArea" hidden>
+        <section class="stats" aria-label="情報摘要">
+          <article><div><small>區間內公開內容</small><strong id="articleCount">0</strong></div><span class="trend" id="volumeTrend">—</span><p id="rangeCaption">尚未搜尋</p></article>
+          <article><div><small>有資料日期</small><strong id="activeDayCount">0</strong></div><span class="mini-globe">◎</span><p>所選搜尋期間</p></article>
+          <article><div><small>實際命中來源</small><strong id="sourceCount">0</strong></div><span class="source-dots">● ● ●</span><p>每則均可開啟來源</p></article>
+        </section>
+
+        <section class="volume-card" aria-labelledby="volumeTitle">
+          <div class="section-head"><div><p class="eyebrow">PUBLICATION VOLUME</p><h2 id="volumeTitle">公開內容篇數趨勢</h2><p>本次搜尋結果在所選期間的每日篇數；不等同討論度或互動量。</p></div><div class="volume-total"><strong id="peakValue">0</strong><span>單日最高</span></div></div>
+          <div class="volume-chart" id="volumeChart"></div>
+        </section>
+
+        <section class="content-grid">
+          <div class="feed">
+            <div class="section-head"><div><h2>最新官方訊息</h2><p id="resultLabel">依發布時間排序</p></div><span class="sort-note">最新優先</span></div>
+            <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+            <div id="articleList" class="article-list"></div>
+            <button class="load-more" id="loadMore" type="button">顯示更多情報</button>
+          </div>
+
+          <aside class="right-rail">
+            <section class="rail-card topic-card"><div class="section-head compact"><div><p class="eyebrow">RESULT TOPICS</p><h3>本次議題分布</h3></div><span>可點選</span></div><div id="topicInsights"></div></section>
+            <section class="rail-card" id="coverage"><div class="section-head compact"><div><p class="eyebrow">SOURCE COVERAGE</p><h3>來源覆蓋</h3></div><button id="sourceViewAll" type="button">查看全部</button></div><div id="sourceList"></div></section>
+            <section class="rail-card coverage-health"><div class="section-head compact"><div><p class="eyebrow">COLLECTOR STATUS</p><h3>資料源狀態</h3></div><span id="healthBadge">搜尋後更新</span></div><div id="coverageStatus"><p class="modal-note">完成搜尋後顯示各資料源是否可連線。</p></div></section>
+          </aside>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="topicsModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="topicsTitle">
+      <div class="modal-head"><div><p class="eyebrow">WATCHLISTS</p><h2 id="topicsTitle">編輯監測主題</h2></div><button class="modal-close" data-close="topicsModal" aria-label="關閉">×</button></div>
+      <p class="modal-note">可新增、修改或刪除主題。設定只保存在這台裝置的瀏覽器。</p>
+      <form id="topicForm" class="modal-form"><input type="hidden" id="topicEditIndex" value=""><label>主題名稱<input id="topicName" maxlength="20" placeholder="例如：海警執法" required></label><label>搜尋條件<input id="topicQuery" maxlength="300" placeholder="例如：海警 台海" required></label><button class="primary" id="topicSubmitBtn" type="submit">新增主題</button></form>
+      <div class="saved-topics" id="savedTopics"></div>
+      <div class="modal-actions"><button id="resetTopicsBtn" type="button">還原預設主題</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head"><div><p class="eyebrow">PREFERENCES</p><h2 id="settingsTitle">網站設定</h2></div><button class="modal-close" data-close="settingsModal" aria-label="關閉">×</button></div>
+      <form id="settingsForm" class="modal-form stacked"><label>預設搜尋天數<select id="settingDays"><option value="7">最近 7 天</option><option value="30">最近 30 天</option><option value="90">最近 90 天</option></select></label><label>每次顯示筆數<select id="settingPageSize"><option value="5">5 筆</option><option value="10">10 筆</option><option value="20">20 筆</option></select></label><button class="primary" type="submit">儲存設定</button></form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="briefModal" hidden><section class="modal brief-modal" role="dialog" aria-modal="true" aria-labelledby="briefTitle"><div class="modal-head"><div><p class="eyebrow">DAILY BRIEF</p><h2 id="briefTitle">對台訊息簡報</h2></div><button class="modal-close" data-close="briefModal" aria-label="關閉">×</button></div><div id="briefContent" class="brief-content"></div><div class="modal-actions"><button id="copyBriefBtn" type="button">複製文字</button><button class="primary" id="printBriefBtn" type="button">列印／存成 PDF</button></div></section></div>
+
+  <div class="modal-backdrop" id="sourcesModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle"><div class="modal-head"><div><p class="eyebrow">SOURCE COVERAGE</p><h2 id="sourcesTitle">來源覆蓋與連線狀態</h2></div><button class="modal-close" data-close="sourcesModal" aria-label="關閉">×</button></div><p class="modal-note">篇數為本次搜尋實際命中數。微博因平台登入與反爬限制，若公開索引不可用，仍提供官方帳號直達入口。</p><div id="sourcesContent" class="source-table"></div><div class="modal-actions"><button id="clearSourceFilter" type="button">顯示全部來源</button></div></section></div>
+
+  <div class="modal-backdrop" id="savedModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="savedTitle"><div class="modal-head"><div><p class="eyebrow">BOOKMARKS</p><h2 id="savedTitle">重要標記</h2></div><button class="modal-close" data-close="savedModal" aria-label="關閉">×</button></div><p class="modal-note">點訊息卡片的星號即可收藏；標記保存在這台瀏覽器。</p><div id="savedContent" class="saved-articles"></div></section></div>
+
+  <div class="modal-backdrop" id="workspaceModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="workspaceTitle"><div class="modal-head"><div><p class="eyebrow">SEARCH GUIDE</p><h2 id="workspaceTitle">搜尋與來源說明</h2></div><button class="modal-close" data-close="workspaceModal" aria-label="關閉">×</button></div><div id="workspaceContent" class="workspace-content"></div><div class="modal-actions"><button id="copyQueryBtn" type="button">複製目前查詢</button><button class="primary" id="applyDefenseQueryBtn" type="button">套用軍演範本</button></div></section></div>
+
+  <div class="modal-backdrop" id="topicArticlesModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="topicArticlesTitle"><div class="modal-head"><div><p class="eyebrow">TOPIC RESULTS</p><h2 id="topicArticlesTitle">議題內容</h2></div><button class="modal-close" data-close="topicArticlesModal" aria-label="關閉">×</button></div><div id="topicArticlesContent" class="saved-articles"></div></section></div>
+
+  <div class="loading-overlay" id="loadingOverlay" hidden role="status" aria-live="polite"><div class="loading-card"><span class="loading-spinner"></span><strong>正在搜尋官方公開來源</strong><small id="loadingQuery">請稍候，正在比對部會、軍方、官媒與社群索引…</small></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
